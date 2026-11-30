@@ -2,7 +2,7 @@
 
 ![hoshizuna](docs/hero.png)
 
-A lightweight, browser-based 3D model viewer designed for projecting 3D models in planetariums and dome theaters. It allows anyone to easily run 3D presentations directly in a web browser without complex configurations.
+A lightweight, browser-based 3D visualization tool designed for planetariums and dome theaters. From 3D models and molecular structures to planetary surfaces and the distant universe, Hoshizuna makes interactive scientific visualization and dome presentations accessible to anyone, directly in a web browser.
 
 [Live Demo](https://tasukuyoshioka.github.io/hoshizuna/) | [Detailed Guide (Notion)](https://atlantic-net-15f.notion.site/How-to-Use-Hoshizuna-372ecdd4ea4c80ddb18df8ad78f62e18)
 
