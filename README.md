@@ -10,14 +10,18 @@ A lightweight, browser-based 3D model viewer designed for projecting 3D models i
 
 ## Features
 
-- **Format Support:** Load 3D models directly from your local drive in STL, OBJ, SVG, JPEG/PNG, GLB/glTF (.glb/.gltf), and 3D Gaussian Splatting (.ply/.splat) formats, as well as volume data in DICOM and headerless RAW formats.
-- **Dome View (Dome Master):** Opens a separate child window in dome master format. Displaying this window in full screen allows projection across the entire dome screen.
-- **Control Modes:**
-  - **Orbit Mode:** Rotate and pan the camera angle around the model using the mouse.
-  - **Fly Mode:** Freely move through the 3D space using keyboard shortcuts (`W`, `A`, `S`, `D`, `Q`, `E`, `R`, `F`, and arrow keys).
-- **Environment Editing:** Customize background colors, equirectangular background images, ambient/directional/hemisphere lights, and output resolution.
-- **Terminal:** Automated animation playback based on sequential or parallel command queues (camera coordinates, rotation, easing, pause, and object transformations).
-- **Video Recording:** Record and export your automated command sequences as `.webm` videos directly from the browser.
+- **Format Support**: Load STL, OBJ, SVG, JPEG/PNG, GLB/glTF, G3DB/G3DJ, and 3D Gaussian Splatting (.ply/.splat) files, as well as volumetric data in DICOM, TIFF, and headerless RAW formats.
+- **Astronomical Visualization**: Explore the solar system, stars, the Milky Way, star clusters, nebulae, galaxies, quasars, and the Cosmic Microwave Background using online and local datasets.
+- **Planetarium Sky Mode**: Visualize the sky from a specified observing location and time, with constellation lines, boundaries, names, coordinate grids, and simplified atmospheric effects.
+- **Sky Canvas**: Draw vector and raster annotations and place images on a celestial sphere for interactive dome presentations.
+- **Online Earth Visualization**: Explore Earth using geographic, topographic, meteorological, oceanographic, and biodiversity data.
+- **Molecular Visualization**: Import 3D molecular structures directly from PubChem and RCSB PDB.
+- **Dome View**: Open a separate child window supporting dome master and other projection formats for full-dome presentations.
+- **Control Modes**: Navigate freely using Orbit and Fly modes, or explore celestial bodies using Globe Mode.
+- **Model Editing**: Adjust model positions, rotations, scales, colors, and opacity, and organize models into hierarchical groups.
+- **Environment Editing**: Customize background colors and images, lighting, and output resolution.
+- **Terminal**: Automate presentations using sequential or parallel command queues for camera movements, model transformations, and other animations.
+- **Video Recording**: Record and export automated presentations as .webm videos directly from the browser.
 
 ## How to Use
 
