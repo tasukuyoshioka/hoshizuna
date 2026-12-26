@@ -16,7 +16,8 @@ A lightweight, browser-based 3D visualization tool designed for planetariums and
 - **Astronomy** — Explore the Solar System, fly through the Milky Way, and view distant galaxies, quasars, and the cosmic microwave background.
 - **Planetarium Sky Mode and Sky Canvas** — Set the observing location and time, display constellations and coordinate grids, and draw or place images on the sky.
 - **Earth and planetary terrain** — Display weather, ocean, and biodiversity data on Earth. Add surface images, digital elevation models (DEMs), or map tiles to planetary bodies. Plot an elevation profile between two points.
-- **Molecules, crystals, and human figures** — Load structures from PubChem or RCSB PDB, build crystal structures from CIF files, or pose a human figure for scale using Google GNM Body v4.0.
+- **Molecules and crystals** — Load molecular structures from PubChem or RCSB PDB and build crystal structures from CIF files.
+- **Human figures** — Use Google GNM Body v4.0 to adjust a figure’s body shape, pose, and facial expression.
 - **Model and environment editing** — Create meshes and 3D text, group and transform models, and adjust lighting and backgrounds. Use contours and color to reveal height differences on a scanned surface, such as a fossil footprint.
 - **Mathematics and physics** — Construct points, lines, curves, and surfaces in 3D. Change variables to explore a graph, or simulate rigid bodies with gravity, collisions, and initial linear and angular velocities.
 - **Worlds and projects** — Prepare multiple scenes as separate worlds, switch between them during a show, and save a single world or the entire project.
@@ -55,7 +56,7 @@ obj(MyFossilModel) {pos: 0.0, 10.0, 0.0; rot: 0, 90, 0; size: 2.0; dur: 3; ease-
 ```
 
 ## Update History
-- **v1.80 (Dec. 2026)** — Added multi-world projects, saved viewpoints, plug-ins, mesh editing, 3D mathematics, rigid-body simulation, crystal structures, and poseable human figures. Added custom planetary imagery and elevation data, terrain profiles, and contour mapping for 3D models. Improved 3D Gaussian splat rendering in Dome View and added bilingual search and pre-show projection checks.
+- **v1.80 (Dec. 2026)** — Added multi-world projects, saved viewpoints, plug-ins, mesh editing, 3D mathematics, rigid-body simulation, crystal structures, and poseable human figures. Added custom planetary imagery and elevation data, terrain profiles, and contour mapping for 3D models. Improved 3D Gaussian splat rendering in Dome View and added pre-show projection checks.
 - **v1.79 (Nov. 2026)**: Added astronomical visualization from the solar system to the distant universe, Planetarium Sky Mode, Sky Canvas for interactive dome annotations, and expanded support for celestial, molecular, and volumetric data.
 - **v1.78 (Nov. 2026)**: Added support for solar system celestial bodies, including orbital visualization and time-based positioning.
 - **v1.76 (Nov. 2026)**: Added support for DICOM and headerless RAW volume data.
