@@ -10,26 +10,30 @@ A lightweight, browser-based 3D visualization tool designed for planetariums and
 
 ## Features
 
-- **Format Support**: Load STL, OBJ, SVG, JPEG/PNG, GLB/glTF, G3DB/G3DJ, and 3D Gaussian Splatting (.ply/.splat) files, as well as volumetric data in DICOM, TIFF, and headerless RAW formats.
-- **Astronomical Visualization**: Explore the solar system, stars, the Milky Way, star clusters, nebulae, galaxies, quasars, and the Cosmic Microwave Background using online and local datasets.
-- **Planetarium Sky Mode**: Visualize the sky from a specified observing location and time, with constellation lines, boundaries, names, coordinate grids, and simplified atmospheric effects.
-- **Sky Canvas**: Draw vector and raster annotations and place images on a celestial sphere for interactive dome presentations.
-- **Online Earth Visualization**: Explore Earth using geographic, topographic, meteorological, oceanographic, and biodiversity data.
-- **Molecular Visualization**: Import 3D molecular structures directly from PubChem and RCSB PDB.
-- **Dome View**: Open a separate child window supporting dome master and other projection formats for full-dome presentations.
-- **Control Modes**: Navigate freely using Orbit and Fly modes, or explore celestial bodies using Globe Mode.
-- **Model Editing**: Adjust model positions, rotations, scales, colors, and opacity, and organize models into hierarchical groups.
-- **Environment Editing**: Customize background colors and images, lighting, and output resolution.
-- **Terminal**: Automate presentations using sequential or parallel command queues for camera movements, model transformations, and other animations.
-- **Video Recording**: Record and export automated presentations as .webm videos directly from the browser.
+- **Dome View** — Control the scene on one screen while a separate window displays the dome master. Other output options include perspective, equirectangular, and cube map views.
+- **3D models and images** — Load STL, OBJ, GLB/glTF, G3DB/G3DJ, and PLY models, PLY point clouds, 3D Gaussian splats (PLY or SPLAT), and SVG, PNG, or JPEG images.
+- **Volume rendering** — View cross sections or render a 3D volume from a stack of uncompressed DICOM, grayscale TIFF, or headerless RAW slices.
+- **Astronomy** — Explore the Solar System, fly through the Milky Way, and view distant galaxies, quasars, and the cosmic microwave background.
+- **Planetarium Sky Mode and Sky Canvas** — Set the observing location and time, display constellations and coordinate grids, and draw or place images on the sky.
+- **Earth and planetary terrain** — Display weather, ocean, and biodiversity data on Earth. Add surface images, digital elevation models (DEMs), or map tiles to planetary bodies. Plot an elevation profile between two points.
+- **Molecules, crystals, and human figures** — Load structures from PubChem or RCSB PDB, build crystal structures from CIF files, or pose a human figure for scale using Google GNM Body v4.0.
+- **Model and environment editing** — Create meshes and 3D text, group and transform models, and adjust lighting and backgrounds. Use contours and color to reveal height differences on a scanned surface, such as a fossil footprint.
+- **Mathematics and physics** — Construct points, lines, curves, and surfaces in 3D. Change variables to explore a graph, or simulate rigid bodies with gravity, collisions, and initial linear and angular velocities.
+- **Worlds and projects** — Prepare multiple scenes as separate worlds, switch between them during a show, and save a single world or the entire project.
+- **Live and scripted presentations** — Recall saved viewpoints during a live talk. Use the **Terminal** to run camera moves and model animations in sequence or in parallel. Record scripted presentations as WebM videos.
+- **Extensions** — Load plug-ins to add custom models, controls, and visual effects.
 
 ## How to Use
 
-1. **Open the App:** Access the live link in a WebGL-compatible browser (Hardware/GPU acceleration is highly recommended).
-2. **Add a Model:** Click the **"Add Model"**  button and select your 3D file.
-3. **Adjust Environment:** Click **"Env Edit"** to set up background stars (equirectangular images) or lighting conditions.
-4. **Open Dome View:** Click **"Dome View"** to open the dome master window. Move this window to your planetarium's external video input and make it full screen.
-5. **Animate:** Open the **"Terminal"**, paste your script queues, and hit the play button to start the presentation.
+1. **Open Hoshizuna.** Launch the [live demo](https://tasukuyoshioka.github.io/hoshizuna/) in a WebGL-capable browser. Enable hardware acceleration for smoother playback.
+2. **Add a model.** To start without a file, choose **Add → Mesh → Cuboid** and click **Add**. To load your own model, choose **Add → 3D model / image** or drag the file onto the main view.
+3. **Explore the scene.** Drag in **Orbit** mode to look around the model. Switch to **Fly** to move freely through the scene. For a planet or moon, use **Globe Mode** to explore its surface.
+4. **Adjust the scene.** Open **Model Edit** and select a model to change its position, size, or appearance. Open **Env Edit** to change the background and lighting.
+5. **Set up dome output.** Choose the projection and resolution under **Env Edit → Dome**. Click **Dome View**, allow pop-ups if prompted, and move the new window to the display connected to your projection system. Switch that window to full screen. Before a show, run **Menu → Projection check**.
+6. **Present live or run a script.** Use **Menu → Presentation views** to save and recall viewpoints. To automate a sequence, open the **Terminal**, enter a script, and click **Play**. If you try the example below, replace `MyFossilModel` with the name of your model.
+7. **Save your work.** Open **Menu → Save / load project**. Choose **Save current world** (`.hworld`) for the active scene or **Save project** (`.hproject`) for all worlds.
+
+**Tip** — Press **Ctrl+K** (**⌘K** on Mac) to search for features and settings in English or Japanese.
 
 ## Command Scripting (Terminal)
 
@@ -51,6 +55,7 @@ obj(MyFossilModel) {pos: 0.0, 10.0, 0.0; rot: 0, 90, 0; size: 2.0; dur: 3; ease-
 ```
 
 ## Update History
+- **v1.80 (Dec. 2026)** — Added multi-world projects, saved viewpoints, plug-ins, mesh editing, 3D mathematics, rigid-body simulation, crystal structures, and poseable human figures. Added custom planetary imagery and elevation data, terrain profiles, and contour mapping for 3D models. Improved 3D Gaussian splat rendering in Dome View and added bilingual search and pre-show projection checks.
 - **v1.79 (Nov. 2026)**: Added astronomical visualization from the solar system to the distant universe, Planetarium Sky Mode, Sky Canvas for interactive dome annotations, and expanded support for celestial, molecular, and volumetric data.
 - **v1.78 (Nov. 2026)**: Added support for solar system celestial bodies, including orbital visualization and time-based positioning.
 - **v1.76 (Nov. 2026)**: Added support for DICOM and headerless RAW volume data.
