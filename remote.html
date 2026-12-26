@@ -5,17 +5,25 @@
 body{background:#050202;color:#cf8279;font:16px system-ui;margin:auto;width:min(95%,520px);padding:12px 0;text-align:center}
 header,section{display:flex;align-items:center;justify-content:space-between;gap:8px}
 button,#pad{color:inherit;background:#180b0b;border:1px solid #643432;border-radius:14px;font:inherit;min-height:52px;flex:1}
-#pad{touch-action:none;height:43vh;height:43dvh;display:grid;place-items:center;margin:12px 0;color:#ab6860}
+#pad{touch-action:none;height:32vh;height:32dvh;display:grid;place-items:center;margin:12px 0;color:#ab6860}
 button[aria-pressed=true]{background:#732622;color:#ffb5a7}button:disabled{opacity:.45}
 #light{flex:2;min-height:74px;font-size:20px}section,p{margin:10px 0}input{accent-color:#a2453e;width:46%}
+[hidden]{display:none!important}details{margin:10px 0}details label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}select{font:inherit;padding:6px;background:#201010;color:inherit}button:disabled{opacity:.38}
 </style>
 <header><b>Hoshizuna</b><span id="status"></span></header>
-<form id="join"><p id="hint"></p>
+<p id="tip" role="status"></p><form id="join"><p id="hint"></p>
 <input id="code" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" style="box-sizing:border-box;width:100%;color:#fcc;background:#190e0e;border:1px solid #643432;font:20px monospace;text-align:center;padding:12px;margin:0 0 12px;user-select:text;-webkit-user-select:text"><button id="connect" style="width:100%"></button></form>
 <div id="controls" hidden><div id="pad"></div>
 <section><button id="light" aria-pressed="false"></button><button id="reset"></button></section>
 <section><button id="gyro" aria-pressed="false"></button><label><span id="sens"></span> <input type="range" id="gain" min="0.3" max="2" step="0.1" value="1"></label></section>
-<button id="end"></button></div><p id="tip"></p>
+<aside id="motionBox" hidden>
+<section><button id="single"></button><button id="double"></button></section>
+<section id="calBar" hidden><button id="capture"></button><button id="cancel"></button></section>
+<details><summary id="advanced"></summary>
+<label><span id="filterLabel"></span> <select id="smooth"><option value="0">0</option><option value=".5">1</option><option value="1" selected>2</option><option value="1.8">3</option></select></label>
+<label><span id="leadLabel"></span> <input type="range" id="lead" min="0" max="50" step="5" value="15"><output id="ms">15 ms</output></label>
+</details></aside>
+<button id="end"></button></div>
 <script>
 (()=>{
 let libraries;
@@ -228,75 +236,207 @@ document.documentElement.lang=ja?'ja':'en';
 const msg=s=>$('status').textContent=s,tip=s=>$('tip').textContent=s;
 const token=location.hash.slice(1);
 try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
-let pc,dc,x=0,y=.5,n=0,on=false,gyro=false,ref=null,touch=null,heartbeat,timeout,sensorTimer;
+let pc,dc,x=0,y=.5,n=0,on=false,gyro=false,touch=null,heartbeat,timeout,sensorTimer;
 const light=$('light'),pad=$('pad');
 $('reset').textContent=t('正面に戻す','Reset');
 $('gyro').textContent=t('傾き操作','Motion');
-$('sens').textContent=t('感度','Gain');
+$('sens').textContent=t('タッチ感度','Touch gain');
 $('end').textContent=t('切断','Disconnect');
 pad.textContent=t('なぞって移動','Drag to move');
 const help=()=>tip(t('正面の高度45°から開始。表示ボタンで点灯します。','Starts 45° above front. Tap Show to light the pointer.'));
 let accepted=false;
-function send(){
- if(accepted&&dc?.open&&dc.bufferSize<2&&dc.dataChannel.bufferedAmount<4096)dc.send({x,y,on,n:++n});
+// Device +Y points through the top edge. World and dome use right, front, up.
+const rad=Math.PI/180, dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),
+ scale=(v,s)=>v.map(x=>x*s),add=(a,b)=>a.map((x,i)=>x+b[i]),
+ unit=v=>scale(v,1/(Math.hypot(...v)||1)),
+ cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],
+ angle=(a,b)=>Math.atan2(Math.hypot(...cross(a,b)),dot(a,b)),
+ X=[1,0,0],Y=[0,1,0],Z=[0,0,1],A=unit([0,1,1]),B=unit([1,0,1]);
+function axis(v,t){return [...scale(v,Math.sin(t/2)),Math.cos(t/2)]}
+function mul(a,b){
+ const u=a.slice(0,3),v=b.slice(0,3);
+ return [...add(add(scale(u,b[3]),scale(v,a[3])),cross(u,v)),a[3]*b[3]-dot(u,v)];
+}
+function rot(q,v){
+ const u=q.slice(0,3),t=scale(cross(u,v),2);
+ return add(v,add(scale(t,q[3]),cross(u,t)));
+}
+function topEdge(alpha,beta,gamma){
+ return unit(rot(mul(mul(axis(Z,alpha*rad),axis(X,beta*rad)),axis(Y,(gamma||0)*rad)),Y));
+}
+function between(a,b){
+ if(dot(a,b)<-.99999999)return axis(unit(cross(a,Math.abs(a[0])<.8?X:Y)),Math.PI);
+ return unit([...cross(a,b),1+dot(a,b)]);
+}
+function one(a,b){
+ const yaw=axis(Z,Math.atan2(a[0],a[1])-Math.atan2(b[0],b[1]));
+ return mul(between(rot(yaw,a),b),yaw);
+}
+function two(a,b,u,v){
+ // Align the bisectors first, so small sighting errors are shared by both targets.
+ const c=unit(add(a,b)),d=unit(add(u,v));
+ const go=between(c,d),q=rot(go,b);
+ const p1=unit(cross(d,q)),p2=unit(cross(d,v));
+ return mul(axis(d,Math.atan2(dot(d,cross(p1,p2)),dot(p1,p2))),go);
+}
+// Position in radii relative to sphere center, in the level room frame.
+// Positive tilt means the front rim drops.
+let origin=[0,0,0],tilt=0,alignment=null,raw=null,filtered=null,velocity=[0,0,0],stamp=0;
+function sight(v){return unit(add(rot(axis(X,-tilt),v),scale(origin,-1)))}
+function hit(d){
+ const s=dot(origin,d),t=-s+Math.sqrt(Math.max(0,s*s+1-dot(origin,origin)));
+ return unit(rot(axis(X,tilt),add(origin,scale(d,t))));
+}
+function position(v){
+ const k=Math.hypot(v[0],v[1]),r=Math.min(.997,Math.atan2(k,v[2])*2/Math.PI);
+ if(k>1e-8){x=r*v[0]/k;y=r*v[1]/k}else{x=0;y=v[2]<0?.997:0}
+}
+function disc(){
+ const r=Math.hypot(x,y),k=r?Math.sin(r*Math.PI/2)/r:0;
+ return [k*x,k*y,Math.cos(r*Math.PI/2)];
+}
+function smooth(v,now){
+ const dt=(now-stamp)/1000;stamp=now;
+ if(!filtered||dt>.18||dt<=0||angle(filtered,v)>.5){
+  filtered=v;velocity=[0,0,0];return v;
+ }
+ const strength=+$('smooth').value,delta=angle(filtered,v);
+ // Adaptive low pass: long time constant only for small deviations.
+ const tau=strength*(.003+.055/(1+(delta/(1.25*rad))**2));
+ const old=filtered;
+ filtered=unit(add(old,scale(add(v,scale(old,-1)),tau?1-Math.exp(-dt/tau):1)));
+ const instant=scale(add(filtered,scale(old,-1)),1/Math.max(dt,.004));
+ velocity=add(velocity,scale(add(instant,scale(velocity,-1)),1-Math.exp(-dt/.024)));
+ const speed=Math.hypot(...velocity);
+ const lead=Math.min(+$('lead').value/1000,2.5*rad/(speed||1))*Math.min(1,speed/.25);
+ return unit(add(filtered,scale(velocity,lead)));
+}
+let fast=null,confirmed=false;
+function send(control=false){
+ if(!accepted||!dc?.open)return;
+ const p={x:stage===1?0:stage===2 ? .5 : x,y:stage===1 ? .5 : stage===2?0:y,on:stage?true:on,n:++n};
+ if(fast?.readyState==='open'&&!control){
+  try{
+   if(fast.bufferedAmount<512)fast.send(JSON.stringify(p));
+   if(confirmed)return;
+  }catch{confirmed=false}
+ }
+ if(control||(!dc.bufferSize&&dc.dataChannel.bufferedAmount<512))dc.send(p);
+}
+function openFast(){
+ try{
+  const f=fast=dc.peerConnection.createDataChannel('hz-motion',{negotiated:true,id:42,ordered:false,maxRetransmits:0});
+  f.onopen=()=>{if(fast===f)send()};
+  f.onclose=()=>{if(fast===f){fast=null;confirmed=false}};
+ }catch{fast=null}
 }
 function show(v){
  on=v;light.setAttribute('aria-pressed',v);
- light.textContent=v?t('消す','Hide'):t('表示','Show');send();
+ light.textContent=v?t('消す','Hide'):t('表示','Show');send(true);
 }
 function move(dx,dy){
  const g=+$('gain').value;
  x+=g*dx;y+=g*dy;
  const r=Math.max(1,Math.hypot(x,y)/.993);x/=r;y/=r;
+ if(gyro&&raw&&alignment){
+  alignment=unit(mul(between(rot(alignment,raw),sight(disc())),alignment));filtered=null;
+ }
  send();
 }
+let stage=0,pair=false,first=null,prior=null,rawTime=0;
+$('single').textContent=t('1点補正','One point');
+$('double').textContent=t('2点補正','Two points');
+$('cancel').textContent=t('中止','Cancel');
+$('filterLabel').textContent=t('手ぶれ補正','Smoothing');
+$('leadLabel').textContent=t('予測時間','Prediction');
+$('advanced').textContent=t('傾き操作の調整','Motion settings');
+$('lead').oninput=()=>$('ms').textContent=$('lead').value+' ms';
+const guide=()=>tip(t('端末の上端で指します。なぞって微調整できます。','Aim with the top edge. Drag to trim.'));
+function guideUI(){
+ $('calBar').hidden=!stage;
+ $('single').parentElement.hidden=!!stage;
+ light.disabled=$('reset').disabled=!!stage;
+ if(stage){
+  $('capture').textContent=stage===1?t('正面を記録','Set front'):t('右を記録','Set right');
+  tip(stage===1?t('正面の光点に上端を向け、静止して記録してください。','Aim at the front dot and hold still to record.'):t('右側の光点に上端を向け、静止して記録してください。','Aim at the right dot and hold still to record.'));
+ }
+}
+function cancelCal(){
+ if(!stage)return;
+ stage=0;({x,y,on}=prior);guideUI();show(on);guide();
+}
+function beginCal(both){
+ if(!raw||performance.now()-rawTime>700)return tip(t('端末を少し動かし、センサーを確認してください。','Move the phone slightly to check sensor readings.'));
+ prior={x,y,on};stage=1;pair=both;guideUI();send(true);
+}
+$('single').onclick=()=>beginCal(false);$('double').onclick=()=>beginCal(true);$('cancel').onclick=cancelCal;
+$('capture').onclick=()=>{
+ if(!stage||!raw||performance.now()-rawTime>900)return tip(t('センサーの更新を待っています。少し動かしてください。','Waiting for readings. Move slightly.'));
+ if(stage===1&&pair){
+  first=raw;stage=2;guideUI();send(true);return;
+ }
+ if(stage===2){
+  const span=angle(first,raw),expected=angle(sight(A),sight(B));
+  if(span<10*rad||span>170*rad||Math.abs(span-expected)>12*rad){
+   tip(t('2点の間隔が合いません。右の点を狙い直すか、中止してやり直してください。','Angle mismatch. Aim at the right dot again or cancel and restart.'));return;
+  }
+  alignment=two(first,raw,sight(A),sight(B));
+ }else alignment=one(raw,sight(A));
+ filtered=null;stage=0;guideUI();position(hit(rot(alignment,raw)));show(prior.on);guide();
+};
+function roomUpdate(r){
+ if(!Array.isArray(r?.o)||r.o.length!==3||!r.o.every(Number.isFinite)||Math.hypot(...r.o)>=1||!Number.isFinite(r.tilt)||Math.abs(r.tilt)>90)return;
+ cancelCal();origin=r.o;tilt=r.tilt*rad;filtered=null;alignment=null;
+ if(gyro)tip(t('位置設定が変わりました。補正をやり直してください。','Position changed. Please recalibrate.'));
+}
 function motion(v){
- gyro=v;ref=null;clearTimeout(sensorTimer);$('gyro').setAttribute('aria-pressed',v);
+ cancelCal();gyro=v;raw=null;alignment=null;filtered=null;clearTimeout(sensorTimer);
+ $('motionBox').hidden=!v;$('gyro').setAttribute('aria-pressed',v);
  if(v){
-  tip(t('縦持ちで端末上端を正面斜め上へ向け、「正面に戻す」で補正。','Portrait: aim the top edge forward and up, then tap Reset.'));
-  sensorTimer=setTimeout(()=>{motion(false);tip(t('センサーを取得できません。','No sensor data.'))},4000);
+  tip(t('端末の上端を正面斜め上へ向けてください。','Point the top edge forward and up.'));
+  sensorTimer=setTimeout(()=>{motion(false);tip(t('角度が届きません。HTTPSの操作ページを直接開き、権限を確認してください。','No angles received. Open the HTTPS page directly and check permissions.'))},4000);
  }else help();
 }
 $('gyro').onclick=async()=>{
  if(gyro)return motion(false);
  try{
-  if(!isSecureContext||!window.DeviceOrientationEvent)throw Error();
+  const policy=document.permissionsPolicy||document.featurePolicy;
+  if(!isSecureContext||!window.DeviceOrientationEvent||['gyroscope','accelerometer'].some(k=>policy?.allowsFeature(k)===false))throw Error();
   if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error();
-  motion(true);
- }catch{tip(t('傾き操作には信頼済みHTTPS・対応センサー・使用許可が必要です。','Motion needs trusted HTTPS, orientation sensors and permission.'))}
+  if(accepted&&!document.hidden)motion(true);
+ }catch{tip(t('HTTPSの操作ページを直接開き、センサーの使用を許可してください。','Open the HTTPS page directly and allow motion access.'))}
 };
 window.addEventListener('deviceorientation',e=>{
  if(!gyro||document.hidden||![e.alpha,e.beta].every(Number.isFinite))return;
  clearTimeout(sensorTimer);
- // Project the phone top edge onto the equidistant hemisphere.
- const rad=Math.PI/180;
- if(!ref)ref={a:e.alpha,b:e.beta,px:0,py:.5};
- const az=(ref.a-e.alpha)*rad,r=.5-(e.beta-ref.b)/90;
- const px=r*Math.sin(az),py=r*Math.cos(az);
- if(touch===null)move(px-ref.px,py-ref.py);
- ref.px=px;ref.py=py;
+ raw=topEdge(e.alpha,e.beta,Number.isFinite(e.gamma)?e.gamma:0);
+ rawTime=performance.now();
+ if(!alignment){alignment=one(raw,sight(disc()));guide()}
+ if(stage||touch!==null)return;
+ position(hit(rot(alignment,smooth(raw,rawTime))));
+ send();
 });
 let u,v;
-pad.onpointerdown=e=>{if(touch!==null)return;touch=e.pointerId;pad.setPointerCapture(touch);u=e.clientX;v=e.clientY};
+pad.onpointerdown=e=>{if(stage||touch!==null)return;touch=e.pointerId;pad.setPointerCapture(touch);u=e.clientX;v=e.clientY};
 pad.onpointermove=e=>{
- if(touch!==e.pointerId)return;
+ if(stage||touch!==e.pointerId)return;
  const scale=1.8/Math.min(pad.clientWidth,pad.clientHeight);
  move((e.clientX-u)*scale,(e.clientY-v)*scale);u=e.clientX;v=e.clientY;
 };
 pad.onlostpointercapture=e=>{if(touch===e.pointerId)touch=null};
 light.onclick=()=>show(!on);
-$('reset').onclick=()=>{x=0;y=.5;ref=null;send()};
+$('reset').onclick=()=>{x=0;y=.5;alignment=gyro&&raw?one(raw,sight(A)):null;filtered=null;send(true)};
 $('hint').textContent=t('PCの「解説者ポインター」に表示された接続コードを入力してください。','Enter the pairing code shown under Presenter pointer on the PC.');
 $('connect').textContent=t('接続','Connect');
 function end(reason){
- const old=pc;pc=null;accepted=false;dc=null;
- clearTimeout(timeout);clearInterval(heartbeat);show(false);motion(false);touch=null;
+ const old=pc;pc=null;accepted=false;dc=null;fast=null;confirmed=false;origin=[0,0,0];tilt=0;
+ clearTimeout(timeout);clearInterval(heartbeat);motion(false);show(false);touch=null;
  old?.destroy();$('controls').hidden=true;$('join').hidden=false;$('connect').disabled=false;
  msg(t('未接続','Disconnected'));tip(reason||t('PCで新しいコードを発行してください。','Generate a fresh code on the PC.'));
 }
 $('end').onclick=()=>end();
 window.addEventListener('pagehide',()=>end());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){show(false);motion(false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){motion(false);show(false)}});
 function start(code){
  if(pc)return;
  if(!/^\d{16}$/.test(code))return tip(t('16桁の数字を入力してください。','Enter 16 digits.'));
@@ -312,12 +452,20 @@ function start(code){
   if(peer!==pc||dc)return;
   dc=peer.connect('hzp-'+code.slice(0,8),{serialization:'json',reliable:true,label:'hz-presenter-1'});
   if(!dc)return fail();
-  dc.on('open',()=>{if(pc===peer)dc.send({key:code.slice(8)})});
+  dc.on('open',()=>{if(pc===peer)dc.send({key:code.slice(8),version:2})});
   dc.on('close',fail);dc.on('error',fail);
   dc.on('data',r=>{
-   if(pc!==peer||accepted||r?.ready!==true)return;
+   if(pc!==peer)return;
+   if(accepted){
+    if(Number.isFinite(r?.ping))dc.send({pong:r.ping});
+    if(r?.room)roomUpdate(r.room);
+    if(r?.fast===true)confirmed=true;
+    return;
+   }
+   if(r?.ready!==true)return;
+   roomUpdate(r.room);if(r.fastAvailable)openFast();
    accepted=true;peer.disconnect();clearTimeout(timeout);$('code').value='';$('join').hidden=true;$('controls').hidden=false;
-   msg(t('接続済み','Connected'));x=0;y=.5;n=0;show(false);help();heartbeat=setInterval(send,350);
+   msg(t('接続済み','Connected'));x=0;y=.5;n=0;show(false);help();heartbeat=setInterval(()=>send(true),350);
   });
  });
 }
