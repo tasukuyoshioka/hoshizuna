@@ -4,7 +4,7 @@
 
 A lightweight, browser-based 3D visualization tool designed for planetariums and dome theaters. From 3D models and molecular structures to planetary surfaces and the distant universe, Hoshizuna makes interactive scientific visualization and dome presentations accessible to anyone, directly in a web browser.
 
-[Live Demo](https://tasukuyoshioka.github.io/hoshizuna/) | [Detailed Guide (Notion)](https://atlantic-net-15f.notion.site/How-to-Use-Hoshizuna-372ecdd4ea4c80ddb18df8ad78f62e18)
+[Live Demo](https://tasukuyoshioka.github.io/Hoshizuna/) | [Detailed Guide (Notion)](https://atlantic-net-15f.notion.site/How-to-Use-Hoshizuna-372ecdd4ea4c80ddb18df8ad78f62e18)
 
 ---
 
@@ -26,7 +26,7 @@ A lightweight, browser-based 3D visualization tool designed for planetariums and
 
 ## How to Use
 
-1. **Open Hoshizuna.** Launch the [live demo](https://tasukuyoshioka.github.io/hoshizuna/) in a WebGL-capable browser. Enable hardware acceleration for smoother playback.
+1. **Open Hoshizuna.** Launch the [live demo](https://tasukuyoshioka.github.io/Hoshizuna/) in a WebGL-capable browser. Enable hardware acceleration for smoother playback.
 2. **Add a model.** To start without a file, choose **Add → Mesh → Cuboid** and click **Add**. To load your own model, choose **Add → 3D model / image** or drag the file onto the main view.
 3. **Explore the scene.** Drag in **Orbit** mode to look around the model. Switch to **Fly** to move freely through the scene. For a planet or moon, use **Globe Mode** to explore its surface.
 4. **Adjust the scene.** Open **Model Edit** and select a model to change its position, size, or appearance. Open **Env Edit** to change the background and lighting.
