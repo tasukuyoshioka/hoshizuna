@@ -56,7 +56,7 @@ obj(MyFossilModel) {pos: 0.0, 10.0, 0.0; rot: 0, 90, 0; size: 2.0; dur: 3; ease-
 ```
 
 ## Update History
-- **v1.80 (Dec. 2026)** — Added multi-world projects, saved viewpoints, plug-ins, mesh editing, 3D mathematics, rigid-body simulation, crystal structures, and poseable human figures. Added custom planetary imagery and elevation data, terrain profiles, and contour mapping for 3D models. Improved 3D Gaussian splat rendering in Dome View and added pre-show projection checks.
+- **v1.80 (Dec. 2026)** — Added multi-world projects, saved viewpoints, plug-ins, mesh editing, 3D mathematics, rigid-body simulation, crystal structures, and poseable human figures. Added custom planetary imagery and elevation data, terrain profiles, and contour mapping for 3D models. Improved 3D Gaussian splat rendering in Dome View and added pre-show projection checks. Added a smartphone-based presenter pointer for Dome View with touch and motion controls.
 - **v1.79 (Nov. 2026)**: Added astronomical visualization from the solar system to the distant universe, Planetarium Sky Mode, Sky Canvas for interactive dome annotations, and expanded support for celestial, molecular, and volumetric data.
 - **v1.78 (Nov. 2026)**: Added support for solar system celestial bodies, including orbital visualization and time-based positioning.
 - **v1.76 (Nov. 2026)**: Added support for DICOM and headerless RAW volume data.
